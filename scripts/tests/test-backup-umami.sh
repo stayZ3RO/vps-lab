@@ -26,8 +26,7 @@ mkdir "$UMAMI_BACKUP_DIR"
 cd "$UMAMI_BACKUP_DIR"
 touch -d '15 days ago' umami-old.dump umami-old.dump.sha256
 touch -d '13 days ago' umami-recent.dump
-sed 's|^backup_dir=.*|backup_dir="$UMAMI_BACKUP_DIR"|' "$root/configs/umami/backup-umami.sh" > "$tmp/backup.sh"
-sh "$tmp/backup.sh"
+sh "$root/configs/umami/backup-umami.sh"
 
 name=umami-2030-01-02.dump
 printf 'test dump\n' | cmp - "$name"
