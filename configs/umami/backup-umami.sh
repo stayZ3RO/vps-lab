@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-backup_dir=/opt/stayz3ro/backups/umami
+backup_dir=${UMAMI_BACKUP_DIR:-/opt/stayz3ro/backups/umami}
 dump_file="$backup_dir/umami-$(date -u +%F).dump"
 tmp_file="$dump_file.tmp"
 checksum_file="$dump_file.sha256"
