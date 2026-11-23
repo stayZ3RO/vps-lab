@@ -7,6 +7,7 @@ python3 scripts/check-relative-links.py --self-test
 python3 scripts/check-relative-links.py
 python3 scripts/check-state-claims.py --self-test
 python3 scripts/check-state-claims.py
+sh scripts/tests/test-backup-umami.sh
 
 sensitive=$(find . -path './.git' -prune -o \
     \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) \
