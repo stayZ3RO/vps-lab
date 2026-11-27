@@ -28,6 +28,7 @@ export UMAMI_BACKUP_DIR="$tmp/backup dir"
 mkdir "$UMAMI_BACKUP_DIR"
 cd "$UMAMI_BACKUP_DIR"
 touch -d '15 days ago' umami-old.dump umami-old.dump.sha256
+touch -d '14 days ago' umami-boundary.dump umami-boundary.dump.sha256
 touch -d '13 days ago' umami-recent.dump
 RESTORE_STATUS=0 sh "$root/configs/umami/backup-umami.sh"
 
@@ -36,6 +37,8 @@ printf 'test dump\n' | cmp - "$name"
 sha256sum "$name" | cmp - "$name.sha256"
 test ! -e umami-old.dump
 test ! -e umami-old.dump.sha256
+test ! -e umami-boundary.dump
+test ! -e umami-boundary.dump.sha256
 test -f umami-recent.dump
 rm umami-recent.dump
 set -- *
