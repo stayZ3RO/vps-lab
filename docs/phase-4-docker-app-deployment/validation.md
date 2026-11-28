@@ -18,6 +18,32 @@ The tables below describe the current contract from
 is not execution evidence. Checks beyond the deployment record remain open
 until their results are recorded.
 
+## Caddy comparison result, 2026-11-28
+
+The owner compared the live Caddyfile with the repository copy at
+`d07c9d7` using a read-only comparison. The temporary copy was removed.
+Only these differences were reported:
+
+- `a.chrisalorenzo.com` is active on the VPS. It imports the security
+  headers, proxies only `/script.js` and `/api/send` to the tracker
+  backend, and returns 404 for every other path. The repository copy
+  still had that block commented out.
+- The `kuma.chrisalorenzo.com` and `umami.chrisalorenzo.com` admin-name
+  blocks were present only in the repository copy, not in the live file.
+
+The 2026-10-25 [changelog entry](../../CHANGELOG.md#2026-10-25-tailnet-only-admin-sites-in-the-caddyfile)
+records adding the admin-name configuration, not deploying it.
+[Current Status](../../phase-state.md) records administration through
+Tailscale Serve instead. The CrowdSec documents are an undeployed design
+and contain proposed admin-name checks, not execution results. No deployment
+or later removal of these two sites is recorded. They are treated as
+prepared, not deployed; their templates remain commented in the copy.
+
+The copy is being reconciled with this comparison without changing the VPS.
+Raw configuration, addresses and the private comparison output are excluded
+from these notes. This comparison does not verify the outstanding response,
+monitoring, backup or screenshot checks below.
+
 ## Validation Summary
 
 | Area | Expected result | Evidence status |
