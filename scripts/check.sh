@@ -25,6 +25,7 @@ if [ -n "$empty" ]; then
 fi
 echo 'No empty Markdown files found.'
 
+python3 -B -m unittest discover -s scripts/tests
 python3 scripts/check-caddy-sites.py
 
 if command -v docker-compose >/dev/null 2>&1; then

@@ -75,20 +75,20 @@ status.{$SITE_DOMAIN} {
 
 # ---------------------------------------------------------------------------
 # a.chrisalorenzo.com -> public Umami tracker paths (Phase 4).
-# Keep staged until the stack is running, the admin password is changed over
-# the tailnet, and the DNS record exists. The dashboard and management API
-# return 404 here. Admin access uses the loopback publish and Tailscale Serve.
+# Live tracker confirmed by the owner comparison on 2026-11-28.
+# The dashboard and management API return 404 here. Admin access uses the
+# loopback publish and Tailscale Serve.
 # ---------------------------------------------------------------------------
-# a.chrisalorenzo.com {
-# 	import security_headers
-# 	@tracker path /script.js /api/send
-# 	handle @tracker {
-# 		reverse_proxy umami:3000
-# 	}
-# 	handle {
-# 		respond 404
-# 	}
-# }
+a.chrisalorenzo.com {
+	import security_headers
+	@tracker path /script.js /api/send
+	handle @tracker {
+		reverse_proxy umami:3000
+	}
+	handle {
+		respond 404
+	}
+}
 
 # ---------------------------------------------------------------------------
 # Additional service routes (staged, intentionally disabled).
@@ -126,22 +126,24 @@ ntfy.chrisalorenzo.com {
 }
 
 # ---------------------------------------------------------------------------
-# Admin names. A request is proxied only when its source is in 100.64.0.0/10.
+# Prepared admin names, not deployed (owner comparison 2026-11-28).
+# Keep these templates commented until a separately approved deployment.
+# A request would be proxied only when its source is in 100.64.0.0/10.
 # Every other source gets 403. The public status and tracker sites stay as
 # they are. The backends are the existing containers on the web network:
 # uptime-kuma port 3001, umami port 3000. Steps are in configs/caddy/README.md
 # under "Admin names".
 # ---------------------------------------------------------------------------
-kuma.chrisalorenzo.com {
-	import security_headers
-	@not_tailnet not remote_ip 100.64.0.0/10
-	respond @not_tailnet 403
-	reverse_proxy uptime-kuma:3001
-}
+# kuma.chrisalorenzo.com {
+# 	import security_headers
+# 	@not_tailnet not remote_ip 100.64.0.0/10
+# 	respond @not_tailnet 403
+# 	reverse_proxy uptime-kuma:3001
+# }
 
-umami.chrisalorenzo.com {
-	import security_headers
-	@not_tailnet not remote_ip 100.64.0.0/10
-	respond @not_tailnet 403
-	reverse_proxy umami:3000
-}
+# umami.chrisalorenzo.com {
+# 	import security_headers
+# 	@not_tailnet not remote_ip 100.64.0.0/10
+# 	respond @not_tailnet 403
+# 	reverse_proxy umami:3000
+# }

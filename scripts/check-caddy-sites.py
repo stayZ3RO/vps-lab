@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs/caddy"
 # Hosts documented as served but absent from the checked-in copy.
-EXPECTED_DIFF = {"a.chrisalorenzo.com"}
+EXPECTED_DIFF = set()
 
 
 def active_hosts(config, domain):
