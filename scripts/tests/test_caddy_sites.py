@@ -1,4 +1,4 @@
-"""Pin the deployed site inventory separately from prepared admin routes."""
+"""Pin required sites and reject undocumented active sites."""
 import importlib.util
 import io
 import tempfile
@@ -32,13 +32,12 @@ class CaddySitesTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("Missing from Caddyfile: a.chrisalorenzo.com", output)
 
-    def test_prepared_admin_is_not_a_deployed_site(self):
-        rows = ("| https://a.chrisalorenzo.com | Public tracker |\n"
-                "| https://admin.example.com | Prepared, not deployed; not served by this VPS |\n")
-        config = "a.chrisalorenzo.com {\n}\n# admin.example.com {\n# }\n"
+    def test_commented_site_is_not_active(self):
+        rows = "| https://a.chrisalorenzo.com | Public tracker |\n"
+        config = "a.chrisalorenzo.com {\n}\n# extra.example.com {\n# }\n"
         status, output = self.check_sites(config, rows)
         self.assertEqual(status, 0)
         self.assertEqual(output, "Caddy sites match the README.\n")
         status, output = self.check_sites(config.replace("# ", ""), rows)
         self.assertEqual(status, 1)
-        self.assertIn("Missing from README: admin.example.com", output)
+        self.assertIn("Missing from README: extra.example.com", output)
