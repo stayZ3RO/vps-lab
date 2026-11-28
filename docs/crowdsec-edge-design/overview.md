@@ -98,8 +98,7 @@ Safety nets in every stage:
   - a parser whitelist, so these addresses never reach scenarios;
   - a LAPI allowlist, so no decision or blocklist entry can name them.
 - It covers:
-  - the tailnet CGNAT range, the same range the Caddyfile admin matcher
-    uses;
+  - the tailnet CGNAT range;
   - the owner's home connection (IPv4 and IPv6 prefix);
   - the owner's mobile carrier range, if one is wanted.
 - Values are filled in on the host only and never committed here.

@@ -101,7 +101,7 @@ rate limits. Confirm a test notification still reaches the phone.
 
 In `edge-allowlist.yaml`, replace each placeholder with the real value:
 
-- the tailnet CGNAT range, the same range as the Caddyfile admin matcher;
+- the tailnet CGNAT range;
 - the owner's home IPv4 address;
 - the owner's home IPv6 prefix;
 - optionally, the owner's mobile carrier range.
