@@ -39,7 +39,8 @@ and contain proposed admin-name checks, not execution results. No deployment
 or later removal of these two sites is recorded. They are treated as
 prepared, not deployed; their templates remain commented in the copy.
 
-The copy is being reconciled with this comparison without changing the VPS.
+The copy now matches the compared live site inventory, with prepared admin
+templates commented. No VPS change was made.
 Raw configuration, addresses and the private comparison output are excluded
 from these notes. This comparison does not verify the outstanding response,
 monitoring, backup or screenshot checks below.

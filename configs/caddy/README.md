@@ -40,31 +40,21 @@ reason to pick a heavier proxy - Caddy emits structured JSON access logs here.
 | `apps` / `api` subdomains | Staged in `Caddyfile`, disabled pending their app deployments |
 | Kuma admin | Tailnet-only through `tailscale serve` on port 8443 |
 | Umami admin | Loopback port 3000 through Tailscale Serve on 8444 |
-| `https://kuma.chrisalorenzo.com` | Caddy admin site. Source in `100.64.0.0/10` is proxied to the existing Kuma container. Any other source gets 403 |
-| `https://umami.chrisalorenzo.com` | Caddy admin site. Same source rule, proxied to the existing Umami container |
+| `https://kuma.chrisalorenzo.com` | Prepared, not deployed; not served by this VPS. Commented template would allow tailnet sources and return 403 to others |
+| `https://umami.chrisalorenzo.com` | Prepared, not deployed; not served by this VPS. Commented template uses the same source rule for Umami |
 | Backend application ports | Internal Docker networks; Kuma and Umami admin listeners bind IPv4 loopback |
 | Caddy admin API | Disabled (`admin off`) |
 
-### Known difference: the tracker site block
-
-The checked-in `Caddyfile` still has the `a.chrisalorenzo.com` site block
-commented out, with its "keep staged" comment. The records say that site is
-live: [phase-state.md](../../phase-state.md) and the
-[2026-10-14 changelog entry](../../CHANGELOG.md#2026-10-14-umami-deployed-public-record-proxied)
-record Umami deployed behind Caddy with `/script.js` and `/api/send` public.
-
-For what is deployed, `phase-state.md` is authoritative, not this copy of
-the `Caddyfile`. The copy has not been compared with the file on the VPS
-since the deployment. The owner needs to compare the two and update this
-copy; until then, do not deploy this copy over the live file, because that
-would take the tracker offline.
+The owner compared the copy with the live file on 2026-11-28. The tracker
+block is enabled in this copy; the two admin-name templates remain commented.
+See the [comparison result](../../docs/phase-4-docker-app-deployment/validation.md#caddy-comparison-result-2026-11-28)
+for the public-safe evidence and deployment-record review.
 
 ---
 
 Since 2026-10-05, the `status` and `ntfy` records use the Cloudflare proxy.
 The `a` record also requires proxying: origin HTTP/HTTPS accepts Cloudflare
-ranges only, including Docker-published ports through `DOCKER-USER`. The
-repository keeps the Umami Caddy block commented as a deployment template;
+ranges only, including Docker-published ports through `DOCKER-USER`.
 [Current Status](../../phase-state.md) records the active deployment.
 
 ## Stage 0b: deployment gates (2026-10-04 cutover record)
@@ -141,11 +131,16 @@ If validation fails, stop and correct the Caddyfile; do not restart.
 
 ## Admin names
 
-`kuma.chrisalorenzo.com` and `umami.chrisalorenzo.com` are the admin sites in
-the Caddyfile. Each one proxies the existing container port only for a source
-in `100.64.0.0/10`. Every other source gets 403. No host address is written
-in the Caddyfile. The public status page and the public tracker paths are
-separate sites and are not part of this change.
+`kuma.chrisalorenzo.com` and `umami.chrisalorenzo.com` are prepared templates,
+not deployed sites. The owner comparison found neither in the live file.
+The repository records configuration preparation but no deployment or later
+removal. Existing administration remains through Tailscale Serve.
+
+The following procedure is for a separately approved future deployment.
+Each template would proxy the existing container port only for a source in
+`100.64.0.0/10`; every other source would get 403. No individual host address
+is written in the Caddyfile. Uncomment these templates only as part of that
+approved deployment. Public status and tracker sites are separate.
 
 The Caddy admin API is off, so `caddy reload` cannot be used. Validate, then
 restart the container. The restart is the reload, and it briefly interrupts
