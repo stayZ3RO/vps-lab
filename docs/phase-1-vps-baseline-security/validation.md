@@ -146,6 +146,8 @@ Confirms Docker and Docker Compose are installed and available.
 
 Confirms the VPS is connected to Tailscale for private administrative access.
 
+This image is a role-only reconstruction of the original output. Device names and tailnet addresses are replaced with role labels; the operating systems and last-seen times match the capture.
+
 ![Tailscale status](../../screenshots-redacted/phase-1-vps-baseline-security/12-tailscale-status-redacted.png)
 
 ---
