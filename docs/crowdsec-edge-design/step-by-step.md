@@ -84,9 +84,6 @@ Pass lines:
 - `validate` exits 0 and `docker ps` shows `caddy` up.
 - In the last log line, `remote` is a Cloudflare address and `client` is
   the address of the device that loaded the page.
-- From outside the tailnet, `https://kuma.chrisalorenzo.com` and
-  `https://umami.chrisalorenzo.com` still answer 403. Over the tailnet they
-  still load. Their gate uses `remote_ip`, which ignores `trusted_proxies`.
 - Every Uptime Kuma monitor stays green, and `ntfy-health` stays up.
 
 Side effect to watch: Caddy now passes on Cloudflare's `X-Forwarded-For`
@@ -104,7 +101,7 @@ rate limits. Confirm a test notification still reaches the phone.
 
 In `edge-allowlist.yaml`, replace each placeholder with the real value:
 
-- the tailnet CGNAT range, the same range as the Caddyfile admin matcher;
+- the tailnet CGNAT range;
 - the owner's home IPv4 address;
 - the owner's home IPv6 prefix;
 - optionally, the owner's mobile carrier range.
@@ -220,8 +217,7 @@ Edit `Caddyfile` with the two parts in
 - `route { crowdsec }` as the first line of the `status`, `ntfy` and `a`
   site blocks.
 
-Leave the tailnet admin names alone. Then validate with the new image and
-start it:
+Then validate with the new image and start it:
 
     docker compose -f docker-compose.yml -f ../crowdsec/caddy/docker-compose.caddy-bouncer.yml run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile &&
       docker compose -f docker-compose.yml -f ../crowdsec/caddy/docker-compose.caddy-bouncer.yml up -d caddy
@@ -248,7 +244,7 @@ Pass lines:
   moving.
 - The test device gets 403 while the decision exists and 200 after it is
   deleted. Other devices get 200 the whole time.
-- Monitors stay green; admin names keep their tailnet gate.
+- Monitors stay green.
 
 ### Rollback, Stage 2a
 

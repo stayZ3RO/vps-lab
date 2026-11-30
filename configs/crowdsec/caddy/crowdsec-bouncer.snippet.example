@@ -9,7 +9,6 @@
 	}
 
 # 2. First line inside each public site block: status, ntfy and a.
-#    Not in the tailnet-only admin names (kuma, umami).
 	route {
 		crowdsec
 	}

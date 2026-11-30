@@ -8,7 +8,7 @@ description: "Never alert on the tailnet or the owner's own addresses"
 whitelist:
   reason: "tailnet and owner addresses"
   cidr:
-    - "<TAILNET_RANGE>"       # Tailscale CGNAT range, same as the Caddyfile admin matcher
+    - "<TAILNET_RANGE>"       # Tailscale CGNAT range
     - "<OWNER_HOME_IPV4>"     # owner home connection
     - "<OWNER_HOME_IPV6_PREFIX>"
     # - "<OWNER_MOBILE_RANGE>"  # optional

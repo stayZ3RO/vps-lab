@@ -20,7 +20,6 @@ Record results only, never addresses, keys or raw log lines.
 |---|---|---|
 | Caddy validate and restart | not run | |
 | `client_ip` is the visitor, `remote_ip` is Cloudflare | not run | |
-| Admin names still 403 off the tailnet | not run | |
 | `cscli lapi status` | not run | |
 | Acquisition: both files read and parsed | not run | |
 | `cdn-whitelist` enabled, global simulation enabled, no bouncers | not run | |
@@ -38,7 +37,7 @@ Record results only, never addresses, keys or raw log lines.
 | `crowdsec` module present in the custom build | not run | |
 | Bouncer `caddy` pulling | not run | |
 | Test address 403, then 200 after delete | not run | |
-| Monitors green, admin gate unchanged | not run | |
+| Monitors green | not run | |
 
 ## Stage 2b (only if SSH is public)
 

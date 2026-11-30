@@ -18,6 +18,33 @@ The tables below describe the current contract from
 is not execution evidence. Checks beyond the deployment record remain open
 until their results are recorded.
 
+## Caddy comparison result, 2026-11-28
+
+The owner compared the live Caddyfile with the repository copy at
+`d07c9d7` using a read-only comparison. The temporary copy was removed.
+Only these differences were reported:
+
+- `a.chrisalorenzo.com` is active on the VPS. It imports the security
+  headers, proxies only `/script.js` and `/api/send` to the tracker
+  backend, and returns 404 for every other path. The repository copy
+  still had that block commented out.
+- The `kuma.chrisalorenzo.com` and `umami.chrisalorenzo.com` admin-name
+  blocks were present only in the repository copy, not in the live file.
+
+The 2026-10-25 [changelog entry](../../CHANGELOG.md#2026-10-25-tailnet-only-admin-sites-in-the-caddyfile)
+records adding the admin-name configuration, not deploying it.
+[Current Status](../../phase-state.md) records administration through
+Tailscale Serve instead. No deployment or later removal of these two sites
+is recorded. The owner's 2026-11-28 decision removes both admin-name blocks
+from the repository because they are not deployed and will not be.
+Administration stays on the loopback publish and Tailscale Serve.
+
+The copy now matches the compared live file, with the tracker enabled and
+the admin-name blocks removed. No VPS change was made.
+Raw configuration, addresses and the private comparison output are excluded
+from these notes. This comparison does not verify the outstanding response,
+monitoring, backup or screenshot checks below.
+
 ## Validation Summary
 
 | Area | Expected result | Evidence status |
