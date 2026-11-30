@@ -282,8 +282,10 @@ Run the repository checks before opening a PR:
 sh scripts/check.sh
 ```
 
-The script checks links, phase claims, sensitive filenames and empty Markdown
-files. With Compose installed, it also validates the base Compose examples.
+The script checks links, phase claims, sensitive filenames, empty Markdown
+files and Caddy site hosts against the exposure table, including the site-check
+regression tests. With Compose installed, it also validates the base Compose
+examples.
 Forgejo runs a separate Gitleaks scan. See [scripts/README.md](scripts/README.md).
 
 ---

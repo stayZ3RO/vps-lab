@@ -7,6 +7,7 @@ python3 scripts/check-relative-links.py --self-test
 python3 scripts/check-relative-links.py
 python3 scripts/check-state-claims.py --self-test
 python3 scripts/check-state-claims.py
+sh scripts/tests/test-backup-umami.sh
 
 sensitive=$(find . -path './.git' -prune -o \
     \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) \
@@ -24,6 +25,9 @@ if [ -n "$empty" ]; then
     exit 1
 fi
 echo 'No empty Markdown files found.'
+
+python3 -B -m unittest discover -s scripts/tests
+python3 scripts/check-caddy-sites.py
 
 if command -v docker-compose >/dev/null 2>&1; then
     set -- docker-compose
