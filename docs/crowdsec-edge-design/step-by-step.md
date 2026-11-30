@@ -213,11 +213,35 @@ change the key, run `cscli bouncers delete caddy` first.
 Edit `Caddyfile` with the two parts in
 `configs/crowdsec/caddy/crowdsec-bouncer.snippet.example`:
 
-- the global `crowdsec` block;
-- `route { crowdsec }` as the first line of the `status`, `ntfy` and `a`
-  site blocks.
+- `order crowdsec first` and the `crowdsec` settings block in global options;
+- a direct `crowdsec` directive inside each `status`, `ntfy` and `a` site block.
 
-Then validate with the new image and start it:
+The global order is required. A separate `route { crowdsec }` sorts after
+`redir` and `handle`, even if pasted first, so those terminal handlers can
+bypass the bouncer. See [Caddy directive order](https://caddyserver.com/docs/caddyfile/directives#directive-order).
+This remains a draft packet; these edits do not enable the bouncer in the
+baseline Caddyfile.
+
+Before the sitting, run the offline regression in a Linux checkout using
+the custom Caddy binary built from `Dockerfile.crowdsec.example`:
+
+```sh
+CADDY=/path/to/custom/caddy python3 scripts/test-crowdsec-order.py
+```
+
+It assembles the published baseline and snippet with synthetic environment
+values, runs `caddy adapt`, and checks that `crowdsec` precedes every redirect,
+proxy and fallback response on all three public sites. It starts no server
+and contacts no CrowdSec API.
+
+In the owner's sitting, adapt the edited deployment configuration with the
+new image before validation or restart:
+
+    docker compose -f docker-compose.yml -f ../crowdsec/caddy/docker-compose.caddy-bouncer.yml run --rm --no-deps caddy caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile --pretty
+
+Pass: in each public host's adapted route, the `crowdsec` handler appears
+before `static_response` (redirect or denial) and `reverse_proxy`. Then
+validate with the new image and start it:
 
     docker compose -f docker-compose.yml -f ../crowdsec/caddy/docker-compose.caddy-bouncer.yml run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile &&
       docker compose -f docker-compose.yml -f ../crowdsec/caddy/docker-compose.caddy-bouncer.yml up -d caddy

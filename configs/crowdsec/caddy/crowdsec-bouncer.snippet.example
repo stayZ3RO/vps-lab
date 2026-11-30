@@ -1,14 +1,15 @@
 # Stage 2a Caddyfile additions. DRAFT. Needs the custom build in
-# Dockerfile.crowdsec.example. Check with caddy validate before restarting.
+# Dockerfile.crowdsec.example. Check with caddy adapt and validate before restarting.
 
 # 1. In the global options block, after the servers block:
+# Run the bouncer before redirects, handle blocks and other terminal handlers.
+	order crowdsec first
 	crowdsec {
 		api_url http://crowdsec:8080
 		api_key {$CROWDSEC_API_KEY}
 		ticker_interval 15s
 	}
 
-# 2. First line inside each public site block: status, ntfy and a.
-	route {
-		crowdsec
-	}
+# 2. Inside each public site block: status, ntfy and a.
+# The global order above is required; a separate route block sorts too late.
+	crowdsec
