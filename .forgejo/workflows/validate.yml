@@ -2,7 +2,16 @@
 name: validate
 
 on:
+  pull_request:
   push:
+    branches-ignore:
+      - "wip/**"
+
+# Cancel a superseded run on the same branch or pull request; runs on main
+# queue instead. Forgejo 14.0.0+ (the server runs 16.0.5).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   validate:
