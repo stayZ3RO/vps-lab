@@ -17,9 +17,9 @@
 	# Do not expose the local admin API.
 	admin off
 
-	# Structured access logging for the whole server.
+	# Runtime logs for the Caddy process, not HTTP request records.
 	log {
-		output file /var/log/caddy/access.log {
+		output file /var/log/caddy/caddy.log {
 			roll_size 10MiB
 			roll_keep 10
 			roll_keep_for 336h
@@ -27,6 +27,35 @@
 		format json
 		level INFO
 	}
+
+	# HTTP request records from per-site `log access` directives. The filter
+	# removes query strings and credential headers before encoding.
+	log access {
+		output file /var/log/caddy/access.log {
+			roll_size 10MiB
+			roll_keep 10
+			roll_keep_for 336h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp \?.* ""
+				request>headers>Authorization delete
+				request>headers>Proxy-Authorization delete
+				request>headers>Cookie delete
+				resp_headers>Set-Cookie delete
+			}
+		}
+		level INFO
+		include http.log.access
+	}
+}
+
+# ---------------------------------------------------------------------------
+# Shared request access log (imported by each active site block).
+# ---------------------------------------------------------------------------
+(access_log) {
+	log access
 }
 
 # ---------------------------------------------------------------------------
@@ -56,6 +85,7 @@
 # answer 404 here.
 status.chrisalorenzo.com {
 	import security_headers
+	import access_log
 	# The bare root lands on the status page, never on the Kuma login.
 	redir / /status/main 302
 	@public path /status/main /api/status-page/main /api/status-page/heartbeat/main /api/status-page/main/manifest.json /assets/* /upload/* /icon.svg /icon.png /icon-192x192.png /icon-512x512.png /favicon.ico /apple-touch-icon.png /apple-touch-icon-precomposed.png /manifest.json /robots.txt
@@ -70,6 +100,7 @@ status.chrisalorenzo.com {
 # Old host: permanent redirect to the consolidated domain.
 status.{$SITE_DOMAIN} {
 	import security_headers
+	import access_log
 	redir https://status.chrisalorenzo.com{uri} permanent
 }
 
@@ -81,6 +112,7 @@ status.{$SITE_DOMAIN} {
 # ---------------------------------------------------------------------------
 a.chrisalorenzo.com {
 	import security_headers
+	import access_log
 	@tracker path /script.js /api/send
 	handle @tracker {
 		reverse_proxy umami:3000
@@ -113,6 +145,7 @@ a.chrisalorenzo.com {
 # Caddy serves HTTP/2 and HTTP/3 here by default; WebSockets pass through.
 ntfy.chrisalorenzo.com {
 	import security_headers
+	import access_log
 	# ntfy v2.28.0 always sends Access-Control-Allow-Origin "*" (no config key).
 	# The web app is off and every client is native or server-side, so no
 	# browser needs CORS here. Strip the CORS headers at the edge.
