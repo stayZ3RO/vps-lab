@@ -170,10 +170,10 @@ docker restart caddy
 The restart briefly interrupts the public proxy routes. On start, Caddy
 requests the certificate for `a.chrisalorenzo.com` in the background (normal
 automatic HTTPS, not on-demand TLS). Check the issuance lines in
-`logs/access.log` before relying on the host:
+`logs/caddy.log` before relying on the host:
 
 ```sh
-sudo grep -iE 'certificate obtained|a.chrisalorenzo.com' logs/access.log | tail -n 5
+sudo grep -iE 'certificate obtained|a.chrisalorenzo.com' logs/caddy.log | tail -n 5
 ```
 
 ## Step 8: Validate public paths and add a monitor

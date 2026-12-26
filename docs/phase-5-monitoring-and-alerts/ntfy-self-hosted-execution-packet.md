@@ -271,7 +271,8 @@ exit
 the public sites (`status.stayz3ro.dev` included) for a few seconds.
 Caddy requests the certificate for the new name in the background when it
 starts (normal automatic HTTPS, not on-demand TLS). Check the issuance lines
-in `logs/access.log` before the gate.
+in `logs/caddy.log` before the gate (`logs/access.log` on the 2026-09-28
+config).
 
 Gate (from the workstation):
 

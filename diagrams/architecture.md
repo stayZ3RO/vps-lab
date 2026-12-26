@@ -9,8 +9,7 @@ One consolidated view of the recorded architecture as of 2026-10-14. The phase d
 
 The drawing is a hand-written SVG; edit it as text. Solid lines are the public
 HTTPS path, dashed lines the tailnet path, and dashed boxes are external
-services or things not recorded as live (the tailnet-only Caddy admin sites,
-the CrowdSec design draft).
+services or things not recorded as live (the CrowdSec design draft).
 
 Cloudflare is authoritative for both zones; Porkbun remains the registrar for
 `stayz3ro.dev`. The blog runs on Cloudflare Pages at

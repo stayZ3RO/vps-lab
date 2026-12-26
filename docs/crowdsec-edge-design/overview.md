@@ -76,8 +76,7 @@ the VPS sees comes from Cloudflare. That gives three rules:
    two such places:
    - **At Caddy.** With `trusted_proxies` set to the Cloudflare ranges and
      `client_ip_headers CF-Connecting-IP`, the request log's `client_ip`
-     (once request logging is enabled) and the bouncer module both use the
-     visitor's address. Header
+     and the bouncer module both use the visitor's address. Header
      spoofing is not a concern, because only Cloudflare can reach 80 and
      443 (the `DOCKER-USER` rules). This option also keeps working if the
      CDN provider changes.

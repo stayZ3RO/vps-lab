@@ -185,7 +185,7 @@ Gate to Stage 2, all must hold after seven days:
 `docker compose down` keeps the `crowdsec_config` and `crowdsec_data`
 volumes. Use `docker compose down -v` only to remove CrowdSec completely.
 Pass: the status page answers, and the last request log line shows
-`client_ip` equal to `remote_ip` again (needs request logging enabled).
+`client_ip` equal to `remote_ip` again.
 
 ## Stage 2a: remediation at Caddy
 
@@ -221,18 +221,7 @@ change the key, run `cscli bouncers delete caddy` first.
     docker compose -f docker-compose.yml -f ../crowdsec/caddy/docker-compose.caddy-bouncer.yml build caddy
     docker compose -f docker-compose.yml -f ../crowdsec/caddy/docker-compose.caddy-bouncer.yml run --rm --no-deps caddy caddy list-modules | grep -i crowdsec
 
-> Warning: do not apply the bouncer snippet as written. Caddy sorts
-> directives by its fixed directive order, not by their position in the
-> file, and `handle` and `redir` sort before `route`. In the `status` and
-> `a` site blocks every request is answered by a `handle` block (or the root
-> `redir`) before a separate `route { crowdsec }` runs, so banned addresses
-> are still served on those hosts. Only `ntfy`, which has no `handle`
-> blocks, would be covered. The 2a.4 test against the status page would
-> fail. The snippet needs the bouncer and the protected handlers inside one
-> explicitly ordered `route`, or a global `order` rule, before this step
-> can run. That config change is tracked separately.
-
-The original plan was to edit `Caddyfile` with the two parts in
+Edit `Caddyfile` with the two parts in
 `configs/crowdsec/caddy/crowdsec-bouncer.snippet.example`:
 
 - `order crowdsec first` and the `crowdsec` settings block in global options;
