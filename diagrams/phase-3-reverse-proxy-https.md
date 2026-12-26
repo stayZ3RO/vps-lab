@@ -1,4 +1,4 @@
-# Phase 3 - Reverse Proxy & HTTPS 🔒
+# Phase 3 - Reverse Proxy & HTTPS
 
 ![Status](https://img.shields.io/badge/status-in%20progress-yellow)
 ![Proxy](https://img.shields.io/badge/proxy-Caddy-blue)

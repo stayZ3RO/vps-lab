@@ -1,4 +1,4 @@
-# Phase 4 - Docker App Deployment 🐳
+# Phase 4 - Docker App Deployment
 
 ![Status](https://img.shields.io/badge/status-deployed%20October%2014-success)
 ![App](https://img.shields.io/badge/app-Umami-success)

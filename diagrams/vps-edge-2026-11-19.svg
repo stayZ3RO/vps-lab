@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="880" viewBox="0 0 1500 880" role="img" aria-labelledby="ttl dsc">
+  <title id="ttl">VPS edge, 2026-11-19</title>
+  <desc id="dsc">Public edge of a single VPS: Cloudflare DNS and proxy in front, the blog on Cloudflare Pages, redirects for the old domain, the VPS with its host firewall, Caddy and three public services, and private administration over Tailscale. An exposure panel lists what each path can reach.</desc>
+  <defs>
+    <style>
+    .bg { fill: #0d1117; }
+    .box { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+    .boxd { fill: #0d1117; stroke: #6e7681; stroke-width: 1; stroke-dasharray: 4 3; }
+    .panel { fill: #11161d; stroke: #30363d; stroke-width: 1; }
+    .grp { fill: none; stroke: #8b949e; stroke-width: 1; stroke-opacity: 0.6; }
+    .rule { stroke: #30363d; stroke-width: 1; }
+    .l { fill: none; stroke-width: 1.5; }
+    .pub { stroke: #c9d1d9; }
+    .ts { stroke: #8b949e; stroke-dasharray: 5 4; }
+    .x { stroke: #e6edf3; stroke-width: 1.5; }
+    text { font-family: 'JetBrains Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono',monospace; font-size: 11px; fill: #e6edf3; }
+    .title { font-size: 20px; font-weight: 700; }
+    .name { font-size: 13px; font-weight: 700; }
+    .h { font-size: 12px; font-weight: 700; }
+    .m { fill: #8b949e; }
+    .d { fill: #6e7681; }
+    .s { font-size: 10px; }
+    .tb { font-size: 10.5px; }
+    .b { font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1500" height="880" class="bg"/>
+    <text x="30" y="42" class="title">VPS edge, 2026-11-19</text>
+    <text x="30" y="64" class="m">Recorded state from phase-state.md and the changelog (services as of 2026-10-14). Not a live read.</text>
+  <g id="user">
+    <rect x="30" y="110" width="190" height="48" rx="6" class="boxd"/>
+    <text x="40" y="129" class="name">Internet user</text>
+    <text x="40" y="145" class="m">browser, any network</text>
+  </g>
+  <g id="admin">
+    <rect x="30" y="560" width="190" height="62" rx="6" class="box"/>
+    <text x="40" y="579" class="name">Admin workstation</text>
+    <text x="40" y="595" class="m">on the tailnet</text>
+    <text x="40" y="609" class="m">SSH key only</text>
+  </g>
+  <g id="cloudflare">
+    <rect x="300" y="96" width="300" height="104" rx="6" class="boxd"/>
+    <text x="310" y="115" class="name">Cloudflare</text>
+    <text x="310" y="131" class="m">authoritative DNS, two zones</text>
+    <text x="310" y="145" class="m">proxies the service records</text>
+    <text x="310" y="159" class="m">registrar: Porkbun (old zone)</text>
+    <text x="310" y="173" class="m">not managed here</text>
+  </g>
+    <polyline points="220,134 300,134" class="l pub"/>
+    <text x="228" y="128" class="m s">HTTPS</text>
+  <g id="pages">
+    <rect x="300" y="248" width="300" height="62" rx="6" class="boxd"/>
+    <text x="310" y="267" class="name">Cloudflare Pages</text>
+    <text x="310" y="283" class="m">Astro blog</text>
+    <text x="310" y="297" class="m">blog.chrisalorenzo.com</text>
+  </g>
+  <g id="redirect">
+    <rect x="300" y="340" width="300" height="62" rx="6" class="boxd"/>
+    <text x="310" y="359" class="name">Cloudflare redirects</text>
+    <text x="310" y="375" class="m">stayz3ro.dev and www: 301</text>
+    <text x="310" y="389" class="m">status.stayz3ro.dev: 301</text>
+  </g>
+    <polyline points="380,200 380,248" class="l pub"/>
+    <text x="386" y="230" class="m s">blog host</text>
+    <polyline points="320,200 320,226 280,226 280,371 300,371" class="l pub"/>
+    <text x="232" y="300" class="m s">old</text>
+    <text x="232" y="312" class="m s">hosts</text>
+    <polyline points="600,371 620,371 620,279 600,279" class="l pub"/>
+    <text x="626" y="330" class="m s">301</text>
+  <g id="vps">
+    <rect x="700" y="96" width="770" height="560" rx="6" class="grp"/>
+    <text x="714" y="118" class="name">Netcup VPS 1000 G12, Ubuntu</text>
+    <text x="714" y="134" class="m">SSH keys only, root and password login off, unattended-upgrades</text>
+  </g>
+  <g id="firewall">
+    <rect x="714" y="152" width="300" height="90" rx="6" class="box"/>
+    <text x="724" y="171" class="name">Host firewall</text>
+    <text x="724" y="187" class="m">UFW and DOCKER-USER</text>
+    <text x="724" y="201" class="m">80, 443: Cloudflare ranges only</text>
+    <text x="724" y="215" class="m">SSH: on tailscale0 only</text>
+  </g>
+  <g id="fail2ban">
+    <rect x="1030" y="152" width="200" height="48" rx="6" class="box"/>
+    <text x="1040" y="171" class="name">Fail2Ban</text>
+    <text x="1040" y="187" class="m">SSH jail</text>
+  </g>
+  <g id="crowdsec">
+    <rect x="1246" y="152" width="210" height="48" rx="6" class="boxd"/>
+    <text x="1256" y="171" class="name">CrowdSec</text>
+    <text x="1256" y="187" class="m">design draft, not deployed</text>
+  </g>
+    <polyline points="600,130 660,130 660,197 714,197" class="l pub"/>
+    <text x="606" y="124" class="m s">service hosts</text>
+  <g id="caddy">
+    <rect x="714" y="280" width="300" height="76" rx="6" class="box"/>
+    <text x="724" y="299" class="name">Caddy</text>
+    <text x="724" y="315" class="m">reverse proxy, automatic HTTPS</text>
+    <text x="724" y="329" class="m">host-based routes</text>
+    <text x="724" y="343" class="m">Kuma admin paths: 404</text>
+  </g>
+    <polyline points="864,242 864,280" class="l pub"/>
+    <text x="870" y="266" class="m s">443</text>
+  <g id="kuma">
+    <rect x="1100" y="300" width="260" height="62" rx="6" class="box"/>
+    <text x="1110" y="319" class="name">Uptime Kuma</text>
+    <text x="1110" y="335" class="m">status.chrisalorenzo.com</text>
+    <text x="1110" y="349" class="m">public status page only</text>
+  </g>
+    <polyline points="1014,318 1050,318 1050,331 1100,331" class="l pub"/>
+  <g id="ntfy">
+    <rect x="1100" y="382" width="260" height="62" rx="6" class="box"/>
+    <text x="1110" y="401" class="name">ntfy</text>
+    <text x="1110" y="417" class="m">ntfy.chrisalorenzo.com</text>
+    <text x="1110" y="431" class="m">backend internal only</text>
+  </g>
+    <polyline points="1014,318 1050,318 1050,413 1100,413" class="l pub"/>
+  <g id="umami">
+    <rect x="1100" y="464" width="260" height="62" rx="6" class="box"/>
+    <text x="1110" y="483" class="name">Umami</text>
+    <text x="1110" y="499" class="m">a.chrisalorenzo.com</text>
+    <text x="1110" y="513" class="m">/script.js and /api/send only</text>
+  </g>
+    <polyline points="1014,318 1050,318 1050,495 1100,495" class="l pub"/>
+  <g id="postgres">
+    <rect x="1100" y="554" width="260" height="48" rx="6" class="box"/>
+    <text x="1110" y="573" class="name">PostgreSQL 16</text>
+    <text x="1110" y="589" class="m">internal network, no published port</text>
+  </g>
+    <polyline points="1230,526 1230,554" class="l pub"/>
+    <text x="714" y="640" class="d s">Docker Engine and Compose: Caddy and the services run as containers.</text>
+  <g id="tailscale">
+    <rect x="714" y="420" width="300" height="104" rx="6" class="box"/>
+    <text x="724" y="439" class="name">Tailscale</text>
+    <text x="724" y="455" class="m">SSH over tailscale0</text>
+    <text x="724" y="469" class="m">tailscale serve 8443: Kuma admin</text>
+    <text x="724" y="483" class="m">tailscale serve 8444: Umami admin</text>
+    <text x="724" y="497" class="m">loopback backends 3001, 3000</text>
+  </g>
+    <polyline points="220,591 660,591 660,472 714,472" class="l ts"/>
+    <text x="228" y="585" class="m s">tailnet</text>
+    <polyline points="1014,440 1070,440 1070,350 1100,350" class="l ts"/>
+    <polyline points="1014,500 1080,500 1080,495 1100,495" class="l ts"/>
+  <g id="adminsites">
+    <rect x="714" y="554" width="300" height="62" rx="6" class="boxd"/>
+    <text x="724" y="573" class="name">Caddy tailnet-only admin sites</text>
+    <text x="724" y="589" class="m">in the repo config, 403 off tailnet</text>
+    <text x="724" y="603" class="m">not recorded as live</text>
+  </g>
+    <polyline points="125,158 125,440 690,440" class="l pub"/>
+    <line x1="684" y1="434" x2="696" y2="446" class="x"/><line x1="684" y1="446" x2="696" y2="434" class="x"/>
+    <text x="440" y="434" class="m s">direct to origin</text>
+    <text x="440" y="460" class="b tb">SSH, origin 80 443: blocked</text>
+  <g id="exposure">
+    <rect x="30" y="676" width="1440" height="180" rx="6" class="panel"/>
+    <text x="44" y="698" class="h">Exposure  (from where, to what)</text>
+    <text x="44" y="722" class="b tb">Internet</text>
+    <text x="290" y="722" class="tb">blog, redirects</text>
+    <text x="600" y="722" class="tb m">Cloudflare only; nothing on the VPS</text>
+    <text x="44" y="739" class="b tb">Internet via Cloudflare</text>
+    <text x="290" y="739" class="tb">status page, ntfy, Umami tracker</text>
+    <text x="600" y="739" class="tb m">HTTPS through Caddy; other Kuma and Umami paths return 404</text>
+    <text x="44" y="756" class="b tb">Internet, direct</text>
+    <text x="290" y="756" class="tb">VPS 80, 443, 22</text>
+    <text x="600" y="756" class="tb m">blocked: HTTP and HTTPS accept Cloudflare ranges only; no public SSH</text>
+    <text x="44" y="773" class="b tb">Tailnet</text>
+    <text x="290" y="773" class="tb">SSH, Kuma admin, Umami admin</text>
+    <text x="600" y="773" class="tb m">tailscale0 and tailscale serve; backends bound to loopback</text>
+    <text x="44" y="790" class="b tb">Any</text>
+    <text x="290" y="790" class="tb">PostgreSQL</text>
+    <text x="600" y="790" class="tb m">no published port; reached only from Umami on the internal network</text>
+    <text x="44" y="807" class="b tb">Alerts</text>
+    <text x="290" y="807" class="tb">Kuma monitors</text>
+    <text x="600" y="807" class="tb m">Discord and the self-hosted ntfy; ntfy health pages through Discord</text>
+    <line x1="44" y1="830" x2="1456" y2="830" class="rule"/>
+    <polyline points="44,846 84,846" class="l pub"/>
+    <text x="92" y="850" class="m tb">public HTTPS path</text>
+    <polyline points="280,846 320,846" class="l ts"/>
+    <text x="328" y="850" class="m tb">tailnet path</text>
+    <rect x="480" y="838" width="26" height="14" rx="6" class="boxd"/>
+    <text x="514" y="850" class="m tb">external service, or not live</text>
+    <line x1="758" y1="839" x2="770" y2="851" class="x"/><line x1="758" y1="851" x2="770" y2="839" class="x"/>
+    <text x="778" y="850" class="m tb">blocked</text>
+  </g>
+</svg>

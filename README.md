@@ -57,35 +57,12 @@ This VPS lab gives me a place to practice:
 
 ## Current Architecture
 
-    Admin Workstation
-          |
-          | SSH over Tailscale
-          v
-    Netcup VPS - edge-vps
-          |
-          ├── Firewall controls (UFW and DOCKER-USER)
-          │     ├── HTTP/HTTPS from Cloudflare ranges only
-          │     ├── Docker-published proxy ports restricted in DOCKER-USER
-          │     └── SSH over tailscale0 only
-          |
-          ├── Fail2Ban
-          │     └── SSH brute-force protection
-          |
-          ├── Docker Engine
-          │     ├── Caddy (reverse proxy, automatic HTTPS)
-          │     ├── Uptime Kuma (status.chrisalorenzo.com, public status page only)
-          │     ├── ntfy (ntfy.chrisalorenzo.com, backend internal only)
-          │     └── Umami (a.chrisalorenzo.com, tracker paths only; PostgreSQL internal)
-          |
-          ├── Tailscale
-          │     └── Private SSH; loopback-backed Kuma and Umami admin via tailscale serve
-          |
-          └── /opt/stayz3ro
-                ├── apps
-                ├── backups
-                ├── monitoring
-                ├── proxy
-                └── scripts
+![VPS edge, 2026-11-19](diagrams/vps-edge-2026-11-19.svg)
+
+The [architecture overview](diagrams/architecture.md) explains the drawing.
+The host baseline under it (access, firewall, Fail2Ban, Docker, Tailscale,
+`/opt/stayz3ro` layout) is in the
+[Phase 1 baseline diagram](diagrams/phase-1-vps-baseline-security.md).
 
 ---
 

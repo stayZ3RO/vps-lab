@@ -1,4 +1,4 @@
-# Phase 2 - Domain DNS & Public Routing 🌐
+# Phase 2 - Domain DNS & Public Routing
 
 ![Status](https://img.shields.io/badge/status-complete-brightgreen)
 ![DNS](https://img.shields.io/badge/dns-Porkbun-orange)

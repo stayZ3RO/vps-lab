@@ -1,4 +1,4 @@
-# Phase 1 - VPS Baseline Architecture 🔐
+# Phase 1 - VPS Baseline Architecture
 
 ![Status](https://img.shields.io/badge/status-complete-brightgreen)
 ![Scope](https://img.shields.io/badge/scope-security%20baseline-blue)
