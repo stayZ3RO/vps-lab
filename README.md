@@ -1,4 +1,4 @@
-# VPS Cloud Infrastructure Lab 🚀
+# VPS Cloud Infrastructure Lab
 
 Machine names and SSH aliases in this repository are generic role examples.
 Use private inventory for real connection targets before following commands.
