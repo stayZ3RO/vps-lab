@@ -1,5 +1,14 @@
 # Self-hosted ntfy execution packet
 
+> Superseded execution record. Executed 2026-09-28. Do not rerun it as
+> written. Superseded by `configs/caddy/Caddyfile` (the active ntfy block,
+> with the CORS header removal added later), `configs/ntfy/`, the proxied
+> Cloudflare record recorded in `phase-state.md` (2026-10-05), and the final
+> Kuma provider settings in Stage 7. Stage 1 creates a DNS-only record, which
+> the Cloudflare-only origin firewall now blocks. Stage 4 appends a second
+> ntfy site block to a Caddyfile that already has one and restarts Caddy
+> even if validation fails, which can take every public site down.
+
 Date prepared: 2026-09-28 (America/New_York). Executed 2026-09-28.
 Preflight results below are a historical snapshot from before ntfy went live;
 the current outcome is recorded in `phase-state.md`.
@@ -24,7 +33,10 @@ Design decisions:
   hands the alert to ntfy, which caches it (24 hours) and delivers it when
   phones reconnect. Access control is the same on both paths: the internal
   path still needs Kuma's token.
-- **Cloudflare record is DNS-only (grey cloud).** Subscribers hold long-lived
+- **Cloudflare record is DNS-only (grey cloud).** Superseded on 2026-10-05:
+  the origin firewall now accepts 80/443 from Cloudflare ranges only, and
+  the `ntfy` record is proxied (`phase-state.md`). The original reasoning
+  follows. Subscribers hold long-lived
   HTTP streams and WebSocket connections. The Cloudflare proxy can buffer
   streamed responses and would terminate TLS, so it would see message content.
   ntfy's own proxy guidance (v2.28.0 config docs) covers nginx, Apache and
@@ -43,7 +55,7 @@ ntfy publishes no port), email or SMS notifications, and any home-lab change
 
 | This packet changes | This packet does not change |
 |---|---|
-| Adds a DNS-only `A` record `ntfy.chrisalorenzo.com` in Cloudflare | Any other DNS record or the Cloudflare proxy setting of other records |
+| Adds a DNS-only `A` record `ntfy.chrisalorenzo.com` in Cloudflare (proxied since 2026-10-05) | Any other DNS record or the Cloudflare proxy setting of other records |
 | Adds an `ntfy` container (pinned image, two volumes, no published port) on the `web` network | UFW, published ports, SSH, or the `uptime-kuma` container |
 | Adds one site block to the live Caddyfile and restarts Caddy once | Other Caddy site blocks, TLS settings, or the Caddy image |
 | Creates ntfy users, access rules, and tokens (stored only in the ntfy volume) | Any secret in this repo |
@@ -102,6 +114,12 @@ test -f "$REPO/configs/ntfy/server.yml" || echo "set REPO to the local clone fir
 
 ### Stage 1: DNS record (5 min)
 
+> Superseded. A DNS-only record no longer works: origin 80/443 accepts
+> Cloudflare ranges only since 2026-10-05, so visitors and the ACME challenge
+> time out. A repeat deployment uses a proxied record, with the origin
+> address taken from the private inventory, not from `dig` (proxied names
+> return Cloudflare addresses).
+
 ```sh
 VPS_IPV4=$(dig +short status.stayz3ro.dev A)     # same VPS, already published
 echo "$VPS_IPV4"
@@ -156,7 +174,7 @@ On the VPS:
 
 ```sh
 docker exec -it ntfy ntfy user add --role=admin admin      # prompts for the admin password
-docker exec -it ntfy ntfy user add kuma                   # prompts; password is not used after the token exists
+docker exec -it ntfy ntfy user add kuma                   # prompts; the live Kuma provider signs in with this password (Stage 7)
 docker exec -it ntfy ntfy user add automation
 docker exec -it ntfy ntfy user add alertmanager
 docker exec -it ntfy ntfy user add phone                  # the phone signs in with this user and password
@@ -202,9 +220,18 @@ docker exec ntfy ntfy token list "$NTFY_USER" | grep -c 'tk_'          # 0
 
 ### Stage 4: Caddy site block (10 min)
 
-The block is staged (commented) in `configs/caddy/Caddyfile` in this repo. On
-the VPS it is appended to the live file, so the bind mount keeps the same
-file. Back up first.
+> Warning: dangerous as written today. The ntfy block is active in
+> `configs/caddy/Caddyfile` and in the live file, with a later
+> `header -Access-Control-Allow-*` line. Running the `cat >>` below again
+> adds a duplicate site block. `caddy validate` then fails, but the next line
+> restarts Caddy anyway (no `&&`), and Caddy will not start with a duplicate
+> site, so every public site goes down. For a repeat deployment, copy the
+> current block from `configs/caddy/Caddyfile` and chain validate and restart
+> with `&&`.
+
+Original 2026-09-28 text: the block was staged (commented) in
+`configs/caddy/Caddyfile` in this repo. On the VPS it was appended to the
+live file, so the bind mount kept the same file. Back up first.
 
 ```sh
 ssh -tt "$VPS"
@@ -233,12 +260,18 @@ docker exec caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfi
 docker restart caddy
 sleep 10
 docker logs --since 2m caddy 2>&1 | grep -E 'certificate obtained|ntfy.chrisalorenzo.com' | tail -5
+# Correction: the global log block sends Caddy's runtime log to a file, so
+# docker logs shows nothing here. The 2026-09-28 file used logs/access.log.
+# Since 2026-12-19 the runtime log is logs/caddy.log:
+# sudo grep -E 'certificate obtained|ntfy.chrisalorenzo.com' logs/caddy.log | tail -5
 exit
 ```
 
 `admin off` means Caddy cannot reload in place, so the restart briefly drops
 the public sites (`status.stayz3ro.dev` included) for a few seconds.
-The first request for the new name gets its certificate from Let's Encrypt.
+Caddy requests the certificate for the new name in the background when it
+starts (normal automatic HTTPS, not on-demand TLS). Check the issuance lines
+in `logs/access.log` before the gate.
 
 Gate (from the workstation):
 
@@ -304,8 +337,11 @@ Rollback: remove the subscriptions and the server entry in the app.
 
 ### Stage 7: add the ntfy provider in Kuma (5 min)
 
-In Kuma (`https://status.stayz3ro.dev`): Settings > Notifications > Setup
-Notification:
+In Kuma: Settings > Notifications > Setup Notification. On 2026-09-28 the
+admin UI was at `https://status.stayz3ro.dev`. Today that host redirects to
+`status.chrisalorenzo.com`, which returns 404 for admin paths. Use the
+private Kuma admin URL from `tailscale serve status` (port 8443) on a tailnet
+device.
 
 1. Notification Type: ntfy. Friendly Name: `public-edge-ntfy`.
 2. Server URL: `http://ntfy` (plain HTTP to the container on the `web`

@@ -91,12 +91,13 @@ enabling the public Caddy route.
 On the host:
 
 ```sh
-tailscale serve --bg 8444 http://127.0.0.1:3000
+tailscale serve --bg --https=8444 http://127.0.0.1:3000
 tailscale serve status
 ```
 
 From a tailnet device, open the HTTPS URL shown by `tailscale serve status`
-with port 8444. Sign in with the initial `admin` / `umami` credentials and
+with port 8444. `--https=8444` sets the listener port; without it the CLI
+reads `8444` as a separate positional argument. Sign in with the initial `admin` / `umami` credentials and
 change the password immediately. Confirm the login works again after an
 Umami container restart.
 
@@ -143,9 +144,12 @@ visitors and the ACME challenge from reaching Caddy. Verify HTTPS in Step 8.
 
 ## Step 7: Enable the public tracker route
 
-Edit the Caddyfile in place so the existing bind mount keeps its inode. Remove
-the comment markers from the `a.chrisalorenzo.com` block only. Leave the path
-matcher and fallback 404 handler intact.
+The `a.chrisalorenzo.com` block is active in `configs/caddy/Caddyfile` since
+the 2026-11-28 comparison with the live file. On an existing deployment this
+step is a check: confirm the block is present and unchanged. On a fresh
+deployment where the block is commented out, edit the Caddyfile in place so
+the existing bind mount keeps its inode, remove the comment markers from that
+block only, and leave the path matcher and fallback 404 handler intact.
 
 Validate before restarting Caddy:
 
@@ -163,8 +167,14 @@ with a container restart:
 docker restart caddy
 ```
 
-The restart briefly interrupts the public proxy routes. Caddy obtains the
-certificate for `a.chrisalorenzo.com` on the first HTTPS request.
+The restart briefly interrupts the public proxy routes. On start, Caddy
+requests the certificate for `a.chrisalorenzo.com` in the background (normal
+automatic HTTPS, not on-demand TLS). Check the issuance lines in
+`logs/access.log` before relying on the host:
+
+```sh
+sudo grep -iE 'certificate obtained|a.chrisalorenzo.com' logs/access.log | tail -n 5
+```
 
 ## Step 8: Validate public paths and add a monitor
 

@@ -8,10 +8,10 @@ Reverse proxy and automatic HTTPS for the VPS Cloud Infrastructure Lab.
 
 | File | Purpose |
 |---|---|
-| `Caddyfile` | Proxy + TLS + static site config (public-safe, no secrets) |
+| `Caddyfile` | Reverse proxy, redirects, TLS and response header policy (public-safe, no secrets) |
 | `docker-compose.yml` | Caddy container stack |
 | `.env.example` | Template for `SITE_DOMAIN` and `ACME_EMAIL` |
-| `logs/` | JSON access logs (gitignored, created at runtime) |
+| `logs/` | Gitignored runtime directory. `caddy.log` is the process log. `access.log` is the per-site HTTP request log |
 
 ---
 
@@ -23,8 +23,11 @@ Reverse proxy and automatic HTTPS for the VPS Cloud Infrastructure Lab.
 | Nginx Proxy Manager | Rejected. Adds a database and an admin dashboard port that would then need Tailscale-only lockdown - cuts against the "administration lives on Tailscale" model. Its database stores proxy config, not logs. |
 | Traefik | Deferred. Strong Docker-native / Kubernetes-ingress option; heavier config for a single-service start. A good later on-ramp when the Kubernetes track begins. |
 
-Access logging (the "corp practice" requirement) is a config option, not a
-reason to pick a heavier proxy - Caddy emits structured JSON access logs here.
+Access logging is a config option, not a reason to pick a heavier proxy.
+The global `log` block writes the runtime log (TLS, ACME, server events) to
+`caddy.log`. Each active site imports `access_log`, which writes one JSON
+request record per request to `access.log` and removes the query string and
+credential headers.
 
 ---
 

@@ -7,7 +7,7 @@ DRAFT, not deployed. Design and owner-run steps:
 |---|---|---|
 | `docker-compose.yml` | 1 | Security Engine, detect only, on the `web` network, no host port |
 | `.env.example` | 1 | Host paths and the signal sharing switch; keys are added on the host only |
-| `acquis.d/caddy.yaml` | 1 | Caddy JSON access log |
+| `acquis.d/caddy.yaml` | 1 | Caddy request log at `/var/log/caddy/access.log`. The published Caddyfile writes request records there since 2026-12-19. The runtime log is `caddy.log` |
 | `acquis.d/sshd.yaml` | 1 | sshd through `/var/log/auth.log` |
 | `acquis.d/sshd-journald.yaml.example` | 1 | journald alternative (needs the `-debian` image) |
 | `edge-allowlist.yaml.example` | 1 | Parser whitelist template for the tailnet and owner addresses; the filled copy stays on the host |

@@ -11,17 +11,17 @@ step that touches the VPS is owner-run and listed in
 | Web server | One Caddy container (`caddy:2-alpine`, rolling tag) publishes 80/tcp, 443/tcp and 443/udp | `configs/caddy/docker-compose.yml:20` to `:27` |
 | Sites | `status` (Kuma public status page, path allowlist), its legacy-host redirect, `ntfy`, and the `a` tracker for Umami; administration uses the loopback publish and Tailscale Serve | `configs/caddy/Caddyfile`; `phase-state.md` |
 | Copy comparison | The owner comparison on 2026-11-28 confirmed the tracker active; the copy now enables it and omits the undeployed admin-name sites | `docs/phase-4-docker-app-deployment/validation.md`; `configs/caddy/Caddyfile` |
-| Access log | Global JSON access log at `/var/log/caddy/access.log` inside the container, rolled at 10 MiB, 10 files kept, 336 h | `configs/caddy/Caddyfile:21` to `:29` |
+| Caddy log | The global `log` block writes the JSON runtime log to `/var/log/caddy/caddy.log`. Each active site imports `access_log`, which writes one HTTP request record per request to `/var/log/caddy/access.log`. Both rotate at 10 MiB, 10 files, 336 h. The access log removes the query string and the Authorization, Proxy-Authorization, Cookie and Set-Cookie fields. The 2026-08-30 validation screenshot 08 predates this and shows runtime events only | `configs/caddy/Caddyfile` |
 | Log on the host | `./logs` next to the Caddy compose file is bind-mounted to `/var/log/caddy`; the deploy directory is `/opt/stayz3ro/proxy/configs/caddy` | `configs/caddy/docker-compose.yml:29`; `docs/phase-4-docker-app-deployment/step-by-step.md:53` |
 | Admin API | `admin off`, so a config change is validate then `docker restart caddy` | `configs/caddy/Caddyfile:18`; `configs/caddy/README.md:120` to `:128` |
 | CDN in front | `status`, `ntfy` and `a` are proxied by Cloudflare | `phase-state.md:26` |
 | Origin firewall | 80/tcp, 443/tcp and 443/udp accept Cloudflare ranges only, enforced in Docker's `DOCKER-USER` chain because UFW never sees published container ports; saved with `iptables-persistent` | `CHANGELOG.md` 2026-10-05 section; `phase-state.md:27` |
-| Real client IP | Caddy has no `trusted_proxies` setting, so its logs carry the Cloudflare address. Umami reads `CF-Connecting-IP` itself; ntfy runs with `behind-proxy: true` | `configs/caddy/Caddyfile` (no `servers` block); `configs/umami/docker-compose.yml:16` to `:18`; `configs/ntfy/server.yml:11` |
+| Real client IP | Caddy has no `trusted_proxies` setting, so request logs carry the Cloudflare address. Umami reads `CF-Connecting-IP` itself; ntfy runs with `behind-proxy: true` | `configs/caddy/Caddyfile` (no `servers` block); `configs/umami/docker-compose.yml:16` to `:18`; `configs/ntfy/server.yml:11` |
 | SSH | Recorded as blocked on the public address and reachable through Tailscale only; key-only, no root login; Fail2Ban runs an `sshd` jail | `phase-state.md:85`, `:123` to `:124`, `:72`; `configs/ssh/sshd_config.example`; `configs/fail2ban/jail.local.example` |
 | Host firewall | UFW, default deny inbound | `configs/ufw/ufw-rules.example` |
 | Provider firewall | Not recorded in this repo | unverified |
 | sshd log location | Not recorded in this repo. Ubuntu normally writes `/var/log/auth.log` through rsyslog | unverified, checked in Stage 0 |
-| Host size | Not recorded in this repo; a 2 GB swap file was added | `docs/phase-1-vps-baseline-security/step-by-step.md:276` to `:293` |
+| Host size | Recorded once, read-only, on 2026-10-12: 7.8 GiB RAM, 2.0 GiB swap, 251 G root disk with 232 G free. Stage 0 still rechecks before install | `docs/archive/umami-rescope-DRAFT-2026-10-12.md` section 2 capacity table; `docs/phase-1-vps-baseline-security/step-by-step.md:276` to `:293` |
 
 Two points differ from the brief this design started from:
 
@@ -75,8 +75,9 @@ the VPS sees comes from Cloudflare. That gives three rules:
 2. **Web remediation goes where the real client is known.** There are
    two such places:
    - **At Caddy.** With `trusted_proxies` set to the Cloudflare ranges and
-     `client_ip_headers CF-Connecting-IP`, the access log's `client_ip`
-     and the bouncer module both use the visitor's address. Header
+     `client_ip_headers CF-Connecting-IP`, the request log's `client_ip`
+     (once request logging is enabled) and the bouncer module both use the
+     visitor's address. Header
      spoofing is not a concern, because only Cloudflare can reach 80 and
      443 (the `DOCKER-USER` rules). This option also keeps working if the
      CDN provider changes.
@@ -106,7 +107,7 @@ Safety nets in every stage:
 ## 4. Layout
 
     Cloudflare --80/443 (Cloudflare ranges only, DOCKER-USER)--> caddy container
-                                                                  | JSON access log
+                                                                  | JSON request log (access.log, per-site since 2026-12-19)
                                                                   v
                                        host dir /opt/stayz3ro/proxy/configs/caddy/logs
                                                                   | read-only bind

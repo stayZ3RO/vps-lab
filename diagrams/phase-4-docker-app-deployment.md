@@ -34,7 +34,8 @@ and [the current guide](../docs/phase-4-docker-app-deployment/step-by-step.md).
          |
          ├── :80  ->  redirect to :443
          ├── automatic Let's Encrypt cert (a.chrisalorenzo.com)
-         ├── JSON access log  -> /var/log/caddy/access.log
+         ├── runtime log -> /var/log/caddy/caddy.log
+         ├── per-site request log -> /var/log/caddy/access.log
          |
          ├── status.chrisalorenzo.com -> public Kuma status page only
          └── a.chrisalorenzo.com -> /script.js and /api/send -> umami:3000
@@ -51,7 +52,8 @@ and [the current guide](../docs/phase-4-docker-app-deployment/step-by-step.md).
          |                          NOT attached to "web")
          v
      umami-db container  (PostgreSQL 16, port 5432 internal)
-         |     reachable by the umami container only
+         |     no published port; not reachable from the web network.
+         |     host root can still reach the container IP.
          |
          └── umami_db_data named volume
              (first stateful data on the VPS -> Phase 6 backup target)
@@ -89,7 +91,7 @@ Site embed example (integration evidence not recorded here, Cloudflare Pages)
 | Kuma admin | Tailnet-only through `tailscale serve`; public admin paths return 404 |
 | `a.chrisalorenzo.com` (Umami) | Public `/script.js` and `/api/send` only; other paths 404 |
 | Umami app port (3000) | Loopback publish; admin available through Tailscale Serve on 8444 |
-| PostgreSQL (5432) | Internal-only network, unreachable from `web` or the host |
+| PostgreSQL (5432) | No published port; internal-only network, not attached to `web`. `internal: true` does not block the host: an administrator on the VPS can reach the container IP |
 | `apps` / `api` subdomains | Not routed yet (staged in Caddyfile) |
 | Caddy admin API | Disabled |
 | SSH | Tailscale only |
@@ -103,7 +105,7 @@ Site embed example (integration evidence not recorded here, Cloudflare Pages)
 | Umami over Shlink / Vikunja | Feeds the active portfolio/blog goals directly; smallest abuse surface for a first stateful service - full comparison in the Phase 4 overview |
 | Neutral `a` subdomain | Current tracker host; replaces the original analytics hostname |
 | Proxied Cloudflare record | Origin HTTP/HTTPS accepts Cloudflare ranges only; DNS-only bypasses that required path |
-| Postgres on an `internal: true` network | Database unreachable from the `web` network, Caddy, or the host - exposure control by default |
+| Postgres on an `internal: true` network | No route outside the network and not reachable from the `web` network or Caddy. The host can still reach the container IP, so host access control still matters |
 | Loopback-only app publish | Enables private administration without publishing an app port to the internet |
 | Private first-run administration | Change default credentials through the tailnet before enabling public tracker routing |
 | `umami_db_data` named volume | Analytics data persists across restarts and becomes the first real backup target (Phase 6) |

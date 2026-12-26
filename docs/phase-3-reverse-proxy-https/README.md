@@ -9,14 +9,20 @@
 
 Phase 3 puts a reverse proxy in front of the Netcup VPS so a real public
 service, `status.stayz3ro.dev` (Uptime Kuma), reaches the internet over
-HTTPS, while backend application ports stay private. The `stayz3ro.dev`
-apex + `www` are served elsewhere (Cloudflare Pages, the blog). This VPS
-never serves them.
+HTTPS, while backend application ports stay private. At deployment the
+`stayz3ro.dev` apex and `www` were served by Cloudflare Pages (the blog).
+This VPS never served them.
 
 Caddy terminates TLS with automatically issued and renewed Let's Encrypt
-certificates, reverse-proxies `status.stayz3ro.dev` to Uptime Kuma, and is
-pre-staged to route `apps` and `api` subdomains later without publishing any
-backend ports.
+certificates. On 2026-08-30 it reverse-proxied `status.stayz3ro.dev` to
+Uptime Kuma, and it is pre-staged to route `apps` and `api` subdomains later
+without publishing any backend ports.
+
+This page records Phase 3 as deployed on 2026-08-30. Since the 2026-10-04
+domain move, `status.stayz3ro.dev` returns 301 to `status.chrisalorenzo.com`,
+and the `stayz3ro.dev` apex and `www` return 301 to `blog.chrisalorenzo.com`
+through a Cloudflare redirect. See [Current Status](../../phase-state.md)
+for the current layout.
 
 ---
 
@@ -28,7 +34,7 @@ backend ports.
 | HTTPS / PKI | Automatic ACME issuance and renewal, HSTS, security headers |
 | Container operations | Docker Compose stack, named volumes, internal networks |
 | Exposure control | Only 80/443 public; app ports on an internal Docker network |
-| Observability | Structured JSON access logging |
+| Observability | 2026-08-30: JSON runtime log only. Per-site request logs are in the published Caddyfile since 2026-12-19 |
 | Tooling judgement | Documented Caddy vs NPM vs Traefik tradeoff |
 
 ---
@@ -57,7 +63,7 @@ backend ports.
 | `www` -> apex redirect | ➖ Not applicable - apex/`www` moved to Cloudflare Pages before deploy; this VPS never serves them |
 | External HTTPS validated (browser + `curl`) | ✅ Complete |
 | Security headers present | ✅ Complete |
-| JSON access log confirmed writing | ✅ Complete |
+| JSON runtime log confirmed writing on 2026-08-30 (no request records in that capture; see [validation](validation.md#08-json-runtime-log)) | ✅ Complete |
 | Backend ports confirmed not publicly reachable | ✅ Complete |
 | Redacted screenshots captured | ✅ Complete |
 

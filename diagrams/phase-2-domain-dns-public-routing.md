@@ -1,13 +1,16 @@
 # Phase 2 - Domain DNS & Public Routing
 
 ![Status](https://img.shields.io/badge/status-complete-brightgreen)
-![DNS](https://img.shields.io/badge/dns-Porkbun-orange)
+![DNS](https://img.shields.io/badge/dns_in_phase_2-Porkbun-orange)
+![DNS now](https://img.shields.io/badge/authoritative_dns_now-Cloudflare-blue)
 ![Domain](https://img.shields.io/badge/domain-stayz3ro.dev-blue)
 ![SSH](https://img.shields.io/badge/ssh-Tailscale%20Only-success)
 
 ## Purpose
 
 This diagram represents the public DNS routing and private administrative access model created during Phase 2.
+
+Porkbun was the DNS workspace used in Phase 2. The registry delegates the domain to Cloudflare, which is the authoritative DNS now; Porkbun remains the registrar. See the [Phase 2 README](../docs/phase-2-domain-dns-public-routing/README.md) and `LESSONS-LEARNED.md` ("Confirm Which DNS Zone Is Actually Live").
 
 ---
 

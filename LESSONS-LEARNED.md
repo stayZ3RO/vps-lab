@@ -432,8 +432,10 @@ The lesson:
 checked against what the actual config does, not re-run harder when it
 returns nothing.** The fix here was checking the log file directly
 (`sudo grep -i certificate logs/access.log`), which is also where Step 9's
-access-log evidence lives. Both steps' real evidence sits in the same
-file, not in `docker compose logs`.
+log evidence lives. In that 2026-08-30 file the runtime log had no
+per-request records. Since 2026-12-19 the runtime log is `logs/caddy.log`
+and request records are in `logs/access.log`. Both of those steps' evidence
+was in `logs/access.log`, not in `docker compose logs`.
 
 ## UFW Does Not See Docker's Published Ports
 

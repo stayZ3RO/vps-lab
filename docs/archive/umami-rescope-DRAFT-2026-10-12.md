@@ -1,6 +1,28 @@
-> Archived proposal. Umami was deployed on 2026-10-14. Follow the
-> [current implementation guide](../phase-4-docker-app-deployment/step-by-step.md);
-> its proxied DNS record supersedes the DNS-only assumptions below.
+> Archived proposal. Superseded by the
+> [current implementation guide](../phase-4-docker-app-deployment/step-by-step.md)
+> after Umami was deployed on 2026-10-14. Do not run any command or checklist
+> in this file. Its proxied DNS record supersedes the DNS-only assumptions
+> below.
+>
+> Errata, added 2026-11-30. The text below is kept as written.
+>
+> - Section 1 dates the domain consolidation 2026-09-28. The domain move was
+>   2026-10-04 (`phase-state.md`, `CHANGELOG.md`). 2026-09-28 is the alert
+>   wiring and ntfy date.
+> - `tailscale serve --bg 8444 http://127.0.0.1:3000` passes 8444 as a
+>   positional argument. The listener port needs `--https=8444`:
+>   `tailscale serve --bg --https=8444 http://127.0.0.1:3000`.
+> - The proposed compose comment points to
+>   `docs/umami-rescope-DRAFT-2026-10-12.md`. The draft now lives at
+>   `docs/archive/umami-rescope-DRAFT-2026-10-12.md`.
+> - The backup version note is wrong. `pg_dump` refuses to dump a server
+>   with a newer major version, so PostgreSQL 16 tools do not cover a 17
+>   server. The dump client must be at least as new as the server major.
+> - The privacy notes say the Caddy JSON access log records client addresses
+>   for every host. On 2026-11-30 the Caddyfile had no site-level `log`
+>   directive. Since 2026-12-19 each active site imports `access_log`, and
+>   `access.log` holds request records with the query string and credential
+>   headers removed. The runtime log is `caddy.log`.
 
 # Umami analytics re-scope (DRAFT)
 

@@ -137,15 +137,20 @@ Why it matters:
 
 UFW was enabled with a minimal allowlist.
 
-Current public exposure:
+Public exposure at the end of Phase 1 (historical):
 
 | Port | Purpose |
 |---|---|
-| SSH | Server administration |
+| SSH | Server administration (public in Phase 1; Tailscale only since Phase 2) |
 | HTTP | Web traffic and certificate validation |
 | HTTPS | Secure public services |
 
 All other incoming traffic is denied by default.
+
+This table is the Phase 1 state. Phase 2 blocked public SSH and moved
+administration to Tailscale, and since 2026-10-05 origin HTTP/HTTPS accepts
+Cloudflare ranges only. [Current Status](../../phase-state.md) records the
+current access policy.
 
 Why it matters:
 

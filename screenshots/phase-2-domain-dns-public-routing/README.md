@@ -1,6 +1,6 @@
 # Phase 2 - Screenshot Evidence 📸
 
-This folder contains redacted validation screenshots for Phase 2: Domain DNS & Public Routing.
+This file indexes the redacted validation screenshots for Phase 2: Domain DNS & Public Routing. The images are in [screenshots-redacted/phase-2-domain-dns-public-routing/](../../screenshots-redacted/phase-2-domain-dns-public-routing/), not in this folder.
 
 ---
 

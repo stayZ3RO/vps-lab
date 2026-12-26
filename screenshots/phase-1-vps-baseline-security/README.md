@@ -1,6 +1,6 @@
 # Phase 1 - Screenshot Evidence 📸
 
-This folder contains redacted validation screenshots for Phase 1: VPS Baseline & Security Hardening.
+This file indexes the redacted validation screenshots for Phase 1: VPS Baseline & Security Hardening. The images are in [screenshots-redacted/phase-1-vps-baseline-security/](../../screenshots-redacted/phase-1-vps-baseline-security/), not in this folder.
 
 The screenshots provide visual proof that the VPS baseline was configured and validated.
 

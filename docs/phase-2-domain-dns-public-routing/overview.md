@@ -8,7 +8,9 @@
 
 Phase 2 connected `stayz3ro.dev` to the Netcup VPS using the Porkbun DNS
 workspace and validated the then-current records. Cloudflare is authoritative
-now, with Porkbun as registrar; the apex serves the blog from Cloudflare Pages.
+now, with Porkbun as registrar. The apex served the blog from Cloudflare Pages
+from 2026-08-29; since 2026-10-04 the apex and `www` return 301 to
+`blog.chrisalorenzo.com`.
 
 This phase also tightened administrative access by restricting SSH to the Tailscale private network.
 
@@ -35,7 +37,7 @@ This phase creates the foundation for:
 
 | Record | Type | Purpose |
 |---|---|---|
-| stayz3ro.dev | A | Phase 2 root route to Netcup VPS; now Cloudflare Pages |
+| stayz3ro.dev | A | Phase 2 root route to Netcup VPS; later Cloudflare Pages; since 2026-10-04 a redirect to `blog.chrisalorenzo.com` |
 | www.stayz3ro.dev | CNAME | Alias to root domain |
 | apps.stayz3ro.dev | A | Future public app entry point |
 | status.stayz3ro.dev | A | Future status page |

@@ -9,7 +9,7 @@ Read these first:
 
 ## Scope
 
-Netcup VPS provisioning and hardening: public services under `chrisalorenzo.com` since the 2026-10-04 domain move (`stayz3ro.dev` now only redirects), public DNS routing validated, Docker-based services, Tailscale-only private access, SSH hardened. Active/in-progress repo (unlike the two home-network-* repos, which are closed out).
+Netcup VPS provisioning and hardening: public services under `chrisalorenzo.com` since the 2026-10-04 domain move (`stayz3ro.dev` now only redirects), public DNS routing validated, Docker-based services, Tailscale-only private access, SSH hardened. Active/in-progress repo. Of the two home-network repos, dns is closed out and netlab is active (Phase 2 VLAN segmentation in progress).
 
 ## Directories
 

@@ -2,7 +2,7 @@
 # Phase: Phase 3 - Reverse Proxy & HTTPS
 #
 # Usage (on the VPS, over Tailscale SSH):
-#   cd /opt/stayz3ro/proxy        # or wherever the repo is checked out
+#   cd /opt/stayz3ro/proxy/configs/caddy   # repo checked out at /opt/stayz3ro/proxy
 #   cp .env.example .env && edit .env
 #   mkdir -p logs
 #   docker compose up -d

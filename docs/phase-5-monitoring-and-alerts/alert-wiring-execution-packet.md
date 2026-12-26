@@ -1,5 +1,13 @@
 # Uptime Kuma alert wiring execution packet
 
+> Superseded execution record. Executed 2026-09-28. Do not rerun it as
+> written. The final provider settings are in `phase-state.md` (Monitoring and
+> Alerts) and in Stage 7 of the
+> [ntfy packet](ntfy-self-hosted-execution-packet.md): Kuma reaches ntfy at
+> `http://ntfy` on the `web` network and signs in with the `kuma` username
+> and password, not the public HTTPS URL and a token. Kuma admin is
+> tailnet-only through `tailscale serve` on port 8443.
+
 Date prepared: 2026-09-28 (America/New_York). Executed 2026-09-28.
 Preflight statements below describe the state before execution; the final
 result is recorded in Stage 6 and `phase-state.md`.
@@ -60,7 +68,9 @@ Discord server.
 - A Discord channel webhook URL. Create it in the channel settings. It is a
   secret; it is pasted only into Kuma.
 - The self-hosted ntfy on the VPS, published at `https://ntfy.chrisalorenzo.com`
-  with authentication on (deny-all default, per-client tokens). Kuma uses a
+  with authentication on (deny-all default, per-client tokens). Plan at
+  preparation time, superseded by the final wiring (internal `http://ntfy`,
+  username and password): Kuma uses a
   dedicated write-only client token for its topic, and the phone subscribes
   read-only with its own token. The server is deployed by a separate packet.
   Until it is live, an `ntfy.sh` topic with a long random name is the interim
@@ -172,6 +182,9 @@ form.
 
 ### ntfy (primary, actionable push)
 
+Historical plan. The final settings differ: server URL `http://ntfy` on the
+`web` network and the `kuma` username and password (ntfy packet Stage 7).
+
 - The ntfy server is self-hosted on the VPS at
   `https://ntfy.chrisalorenzo.com`, with authentication on: deny-all by
   default and a per-client token per sender.
@@ -271,6 +284,8 @@ page should be present.
 2. Label it `public-edge-ntfy`.
 3. Enter `https://ntfy.chrisalorenzo.com` and the Kuma topic in their
    separate fields, and the Kuma client token in the credential field.
+   (Historical. The final setup uses `http://ntfy` and the `kuma` username
+   and password; see ntfy packet Stage 7.)
 4. Set the DOWN priority to 5.
 5. Save, then use the provider test action.
 6. Subscribe the phone read-only to the same server and topic first, then run
@@ -409,11 +424,13 @@ bolt it onto this one.
 1. **Discord target.** One shared server with a new `#status-public` channel,
    or a dedicated server for public-facing alerts. Confirm the channel.
 2. **Email.** Deferred in this packet. Confirm it stays deferred.
-3. **Expiry routing.** Kuma cannot route expiry notices to Discord only on the
-   same monitor. Accept both providers for expiry, or add a duplicate
-   warning-only monitor. Confirm which.
-4. **Public status page.** None exists. Decide separately whether to create
-   one, and whether it should list only these public-edge monitors.
+3. **Expiry routing.** Decided by the executed wiring: both providers are
+   attached to the primary HTTP monitors, so expiry notices go to ntfy and
+   Discord (`phase-state.md`, Monitoring and Alerts). Any change is a new
+   decision.
+4. **Public status page.** Decided with the 2026-10-04 domain move:
+   `status.chrisalorenzo.com/status/main` is the public status page, with
+   `Sites` and `Infra` groups (`phase-state.md`, Domain move).
 
 ## 13. Evidence and screenshots
 

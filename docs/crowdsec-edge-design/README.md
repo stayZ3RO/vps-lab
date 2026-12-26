@@ -2,7 +2,11 @@
 
 Status: design draft, 2026-11-15. Not deployed and not scheduled.
 
-CrowdSec reads the Caddy access log and the sshd log on the edge VPS:
+CrowdSec is designed to read Caddy request logs and the sshd log on the edge
+VPS. The published Caddyfile writes per-site request records to
+`/var/log/caddy/access.log` (2026-12-19). The design is still not deployed.
+Stage 1 needs a request record seen on the host, and `trusted_proxies` is
+still unset (see [overview.md](overview.md) section 1):
 
 - **Stage 1** is detect only for one week.
 - **Stage 2** adds blocking. Web traffic is blocked in Caddy, using the

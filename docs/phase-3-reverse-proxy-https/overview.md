@@ -40,7 +40,7 @@ Stand up a public HTTPS entry point that:
 - Redirects all HTTP to HTTPS
 - Reverse-proxies a real service (Uptime Kuma), so HTTPS is externally verifiable now
 - Is pre-wired to route additional backend services **without** exposing their ports
-- Produces structured access logs
+- Produces structured JSON runtime logs (the 2026-08-30 build had no per-site request log)
 
 Deploying applications is still out of scope - that is Phase 4. Phase 3 builds
 the door they will sit behind.
@@ -69,9 +69,9 @@ A single TLS-terminating proxy answers one question cleanly:
 | Traefik | Strong Docker-native option and a common Kubernetes ingress controller. Heavier configuration model than needed for a single-service start. A sensible later exercise when the Kubernetes track begins. |
 | Plain Nginx | Full control, but manual certificate automation (certbot) and more config for the same result. |
 
-Access logging - the "matches corporate practice" requirement - is a
-configuration choice, not a reason to run a heavier proxy. Caddy is configured
-here to write structured JSON access logs from the start.
+Access logging is a configuration choice, not a reason to run a heavier
+proxy. The 2026-08-30 build had only a global `log` block and wrote no
+per-request records. Since 2026-12-19 each active site imports `access_log`.
 
 ---
 
@@ -83,12 +83,14 @@ Caddy runs as a single container publishing only:
 
 | Port | Purpose |
 |---|---|
-| 80/tcp | HTTP - ACME challenge and redirect to HTTPS |
+| 80/tcp | HTTP, redirect to HTTPS (also available for the HTTP-01 challenge) |
 | 443/tcp | HTTPS |
 | 443/udp | HTTP/3 |
 
-Certificates for `status.stayz3ro.dev` are issued automatically via the
-Let's Encrypt HTTP-01 challenge and renewed by Caddy before expiry. The ACME
+Certificates for `status.stayz3ro.dev` are issued and renewed automatically
+by Caddy. Caddy chooses the ACME challenge; the recorded issuance on
+2026-08-30 used `tls-alpn-01` on port 443 (validation screenshot 02). No
+challenge type is forced in the Caddyfile. The ACME
 account and issued certificates persist in the `caddy_data` named volume so
 restarts do not trigger re-issuance.
 
@@ -96,7 +98,7 @@ restarts do not trigger re-issuance.
 
 | Host | Behaviour |
 |---|---|
-| `status.stayz3ro.dev` | Reverse-proxied to the `uptime-kuma` container on the internal `web` network |
+| `status.stayz3ro.dev` | 2026-08-30: reverse-proxied to the `uptime-kuma` container on the internal `web` network. Since 2026-10-04: 301 redirect to `status.chrisalorenzo.com` |
 
 Uptime Kuma is the first real service behind the proxy. The public surface
 is one monitored, actively-updated service, not a static placeholder page.
@@ -118,10 +120,12 @@ commented `reverse_proxy` blocks for future services. Once a matching
 container joins the internal `web` Docker network, the block is uncommented.
 Backend ports are never published to the host.
 
-### Access Logging
+### Runtime Logging
 
-Caddy writes JSON access logs to `/var/log/caddy/access.log` with size-based
-rotation. This is the input for uptime and traffic visibility in Phase 5.
+On 2026-08-30 the runtime log was `/var/log/caddy/access.log` and held TLS,
+ACME and server events, not one record per HTTP request. Since 2026-12-19
+`configs/caddy/Caddyfile` writes the runtime log to `caddy.log` and one
+request record per request to `access.log`.
 
 ---
 
@@ -130,8 +134,8 @@ rotation. This is the input for uptime and traffic visibility in Phase 5.
 | Surface | Exposure |
 |---|---|
 | HTTP / HTTPS | Public |
-| `status.stayz3ro.dev` (Uptime Kuma) | Public |
-| `stayz3ro.dev` apex / `www` | Not served by this VPS, Cloudflare Pages (blog) |
+| `status.stayz3ro.dev` (Uptime Kuma) | Public (redirect-only since 2026-10-04) |
+| `stayz3ro.dev` apex / `www` | Not served by this VPS. Cloudflare Pages (blog) on 2026-08-30; Cloudflare 301 redirect to `blog.chrisalorenzo.com` since 2026-10-04 |
 | `apps` / `api` | Not routed yet |
 | Backend application ports | Internal Docker network only |
 | Caddy admin API | Disabled |
@@ -147,8 +151,11 @@ Phase 3 is validated with:
 - External `curl -I` showing HTTP 308 -> HTTPS and a valid certificate chain
 - Browser padlock on `https://status.stayz3ro.dev`, loading Uptime Kuma
 - Security headers in the response
-- `docker compose logs` showing certificate issuance
-- The JSON access log receiving entries
+- Certificate issuance lines in the bind-mounted runtime log
+  (`sudo grep -i certificate logs/access.log`), not `docker compose logs`,
+  because the 2026-08-30 global `log` block sent Caddy's own output to that file
+- The JSON runtime log receiving entries on 2026-08-30 (TLS and ACME events;
+  that capture has no request records)
 - A port scan / `curl` confirming no backend ports answer publicly
 
 See [validation.md](validation.md).
@@ -170,7 +177,7 @@ See [validation.md](validation.md).
 
 Phase 3 does not add every future service, but it does put one real,
 monitored service in front of the public: Uptime Kuma at
-`status.stayz3ro.dev`.
+`status.stayz3ro.dev` (now served as `status.chrisalorenzo.com`).
 
 It establishes the rule every later phase depends on:
 

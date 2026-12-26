@@ -19,7 +19,7 @@ detection with bounding-box redaction, plus a human visual pass).
 | 04 | `curl -Iv https://` | [04-valid-certificate-chain-redacted.png](04-valid-certificate-chain-redacted.png) | Valid Let's Encrypt certificate chain |
 | 05 | Browser padlock | [05-browser-padlock-uptime-kuma.png](05-browser-padlock-uptime-kuma.png) | Public HTTPS on `status.stayz3ro.dev`, Uptime Kuma loaded |
 | 07 | Response headers | [07-security-headers-redacted.png](07-security-headers-redacted.png) | Security headers present (HSTS, Referrer-Policy) |
-| 08 | `access.log` | [08-json-access-log-redacted.png](08-json-access-log-redacted.png) | Structured JSON logging active |
+| 08 | `access.log` | [08-json-access-log-redacted.png](08-json-access-log-redacted.png) | Structured JSON runtime logging active (TLS and ACME events; no request records) |
 | 09 | Backend port probe | [09-backend-ports-not-public-redacted.png](09-backend-ports-not-public-redacted.png) | App ports (3000/3001) not reachable publicly |
 | 10 | Cloudflare zone (bonus) | [10-cloudflare-dns-zone-fix.png](10-cloudflare-dns-zone-fix.png) | The live Cloudflare zone pre-fix: only the blog CNAMEs - where the `status` A record then had to be added |
 

@@ -28,11 +28,13 @@ Diagrams in this repo focus on:
 - VPS role separation
 - Future expansion paths
 
+Existing diagrams cover domain DNS routing
+([Phase 2](phase-2-domain-dns-public-routing.md)), the reverse proxy and HTTPS
+flow ([Phase 3](phase-3-reverse-proxy-https.md)) and the Docker service layout
+([Phase 4](phase-4-docker-app-deployment.md)).
+
 As the project grows, this folder will include diagrams for:
 
-- Domain DNS routing
-- Reverse proxy and HTTPS flow
-- Docker service layout
 - Monitoring architecture
 - Backup and restore flow
 - Multi-VPS production/staging split

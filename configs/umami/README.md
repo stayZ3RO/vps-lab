@@ -32,5 +32,7 @@ DNS-only record leaves both the ACME challenge and every visitor timing out.
 With the proxy in front, the visitor address arrives in `CF-Connecting-IP`,
 which `CLIENT_IP_HEADER` in the compose file tells Umami to use.
 The backup timer writes verified dumps and SHA-256 sidecars to
-`/opt/stayz3ro/backups/umami` and keeps 14 days of local files. Include that
+`/opt/stayz3ro/backups/umami` and keeps 14 days of local files. The script
+reads `UMAMI_BACKUP_DIR` and falls back to that path; the systemd unit does not
+set it. The repository regression test sets it to a temporary directory. Include that
 directory in the offsite backup plan when available.

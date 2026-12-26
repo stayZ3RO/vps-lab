@@ -54,6 +54,16 @@ Pass lines:
 Goal: the engine reads the Caddy and sshd logs and raises alerts. Nothing
 is blocked: no bouncer is registered, and global simulation is on.
 
+> The published Caddyfile has written request records since 2026-12-19.
+> Each active site imports `access_log`. Those records go to
+> `/var/log/caddy/access.log` with the query string and credential headers
+> removed. The runtime log goes to `/var/log/caddy/caddy.log`. Stage 1 still
+> needs one request record seen in `logs/access.log` on the host before the
+> 1.1 check, the acquisition pass line in 1.3 and the Caddy scenarios have
+> input. This note does not record that check. The live server was not probed.
+> `trusted_proxies` is still unset, so a request record's client address is
+> the Cloudflare address until section 1.1 is applied.
+
 ### 1.1 Make Caddy log the real client
 
     cd /opt/stayz3ro/proxy/configs/caddy
@@ -75,7 +85,8 @@ Validate, then restart (the admin API is off, so restart is the reload):
     docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile &&
       docker restart caddy
 
-Load the status page once from outside the tailnet, then:
+Load the status page once from outside the tailnet, then (the access log
+holds the request record; the runtime log is `logs/caddy.log`):
 
     tail -n 1 logs/access.log | python3 -c 'import sys,json; r=json.loads(sys.stdin.read())["request"]; print("remote", r.get("remote_ip"), "client", r.get("client_ip"))'
 
@@ -173,8 +184,8 @@ Gate to Stage 2, all must hold after seven days:
 
 `docker compose down` keeps the `crowdsec_config` and `crowdsec_data`
 volumes. Use `docker compose down -v` only to remove CrowdSec completely.
-Pass: the status page answers, and the last access log line shows
-`client_ip` equal to `remote_ip` again.
+Pass: the status page answers, and the last request log line shows
+`client_ip` equal to `remote_ip` again (needs request logging enabled).
 
 ## Stage 2a: remediation at Caddy
 
@@ -210,7 +221,18 @@ change the key, run `cscli bouncers delete caddy` first.
     docker compose -f docker-compose.yml -f ../crowdsec/caddy/docker-compose.caddy-bouncer.yml build caddy
     docker compose -f docker-compose.yml -f ../crowdsec/caddy/docker-compose.caddy-bouncer.yml run --rm --no-deps caddy caddy list-modules | grep -i crowdsec
 
-Edit `Caddyfile` with the two parts in
+> Warning: do not apply the bouncer snippet as written. Caddy sorts
+> directives by its fixed directive order, not by their position in the
+> file, and `handle` and `redir` sort before `route`. In the `status` and
+> `a` site blocks every request is answered by a `handle` block (or the root
+> `redir`) before a separate `route { crowdsec }` runs, so banned addresses
+> are still served on those hosts. Only `ntfy`, which has no `handle`
+> blocks, would be covered. The 2a.4 test against the status page would
+> fail. The snippet needs the bouncer and the protected handlers inside one
+> explicitly ordered `route`, or a global `order` rule, before this step
+> can run. That config change is tracked separately.
+
+The original plan was to edit `Caddyfile` with the two parts in
 `configs/crowdsec/caddy/crowdsec-bouncer.snippet.example`:
 
 - `order crowdsec first` and the `crowdsec` settings block in global options;

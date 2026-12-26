@@ -30,7 +30,7 @@ Use private inventory for real connection targets before following commands.
 
 ## Building a Production-Style VPS Cloud Lab
 
-This repository documents my VPS lab: Linux and Docker hosting, public DNS, Caddy HTTPS, uptime monitoring, and private administration. Backup and restore work is still planned.
+This repository documents my VPS lab: Linux and Docker hosting, public DNS, Caddy HTTPS, uptime monitoring, and private administration. Umami database backup tooling is committed (dump script, systemd units, regression test); its installation on the VPS, offsite copies and a restore test have no recorded evidence yet.
 
 The goal is to move beyond local-only homelab infrastructure and build practical experience with public cloud-style hosting, Linux server hardening, DNS routing, containerized deployments, and production-minded documentation.
 
@@ -152,7 +152,7 @@ Highlights:
 - Issued a Let's Encrypt certificate for `status.stayz3ro.dev`, renewed automatically
 - Reverse-proxied Uptime Kuma; its admin account was created over a private SSH tunnel before exposure
 - HTTP redirects to HTTPS (308)
-- Validated security headers and the JSON access log
+- Validated security headers and the JSON runtime log (the 2026-08-30 capture has no request records)
 - Confirmed backend ports are not public with an external probe
 - Captured redacted validation screenshots
 
@@ -261,7 +261,10 @@ sh scripts/check.sh
 
 The script checks links, phase claims, sensitive filenames, empty Markdown
 files and Caddy site hosts against the exposure table, including the site-check
-regression tests. With Compose installed, it also validates the base Compose
+regression tests. It also runs the Umami backup regression test
+(`scripts/tests/test-backup-umami.sh`) against stub `docker` and `date`
+commands: dump content, SHA-256 sidecar, 14-day retention boundary, and that a
+failed `pg_restore --list` check keeps the previous same-day dump and sidecar. With Compose installed, it also validates the base Compose
 examples.
 Forgejo runs a separate Gitleaks scan. See [scripts/README.md](scripts/README.md).
 
@@ -338,5 +341,5 @@ This repository is part of a broader infrastructure lab portfolio.
 | Repository | Focus | Relationship |
 |---|---|---|
 | [Home Network Infrastructure Lab](https://github.com/stayZ3RO/dns) | HA DNS, Pi-hole, Unbound, monitoring, Tailscale, Proxmox, RustDesk | Demonstrates the local infrastructure foundation and HA service layer |
-| [Home Network Managed Infrastructure Lab](https://github.com/stayZ3RO/netlab) | Live UniFi routing and switching; VLAN/firewall segmentation planned | Demonstrates a managed core and documented next steps |
+| [Home Network Managed Infrastructure Lab](https://github.com/stayZ3RO/netlab) | Live UniFi routing and switching; VLAN/firewall segmentation in progress (segments, zones and the first client moves done 2026-11-15 to 2026-11-16; server and service moves remain) | Demonstrates a managed core and documented next steps |
 | [AWS Network Automation Lab](https://github.com/stayZ3RO/cloud-netlab) | CI-validated Terraform/OpenTofu VPC module and Python drift check; no cloud resources applied | Extends infrastructure practice into a scoped cloud learning lab |
